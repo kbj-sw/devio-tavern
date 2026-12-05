@@ -1,0 +1,21 @@
+test_name: アイテムを作成してレスポンスを検証する
+
+strict:
+  - headers:off
+  - json:off
+
+stages:
+  - name: 新しいアイテムを作成する
+    request:
+      url: http://localhost:8000/items
+      method: POST
+      json:
+        name: "テストアイテム"
+        price: 1500
+        description: "テスト用のアイテムです"
+    response:
+      status_code: 201
+      json:
+        name: "テストアイテム"
+        price: 1500
+        description: "テスト用のアイテムです"

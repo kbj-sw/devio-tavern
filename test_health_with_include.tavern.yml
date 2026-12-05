@@ -1,0 +1,14 @@
+test_name: ヘルスチェック（共通設定使用）
+
+includes:
+  - !include common.yml
+
+stages:
+  - name: ヘルスチェック
+    request:
+      url: "{base_url}/health"
+      method: GET
+    response:
+      status_code: 200
+      json:
+        status: ok

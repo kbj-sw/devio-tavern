@@ -1,0 +1,14 @@
+test_name: カスタム検証でアイテム作成をテストする
+
+stages:
+  - name: アイテムを作成してカスタム検証を行う
+    request:
+      url: http://localhost:8000/items
+      method: POST
+      json:
+        name: "カスタム検証テスト"
+        price: 3000
+    response:
+      status_code: 201
+      verify_response_with:
+        function: helpers:validate_item_response

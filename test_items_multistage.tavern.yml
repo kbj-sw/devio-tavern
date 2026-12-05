@@ -1,0 +1,29 @@
+test_name: アイテムを作成して取得する
+
+strict:
+  - headers:off
+  - json:off
+
+stages:
+  - name: アイテムを作成してIDを保存する
+    request:
+      url: http://localhost:8000/items
+      method: POST
+      json:
+        name: "マルチステージテスト"
+        price: 2000
+    response:
+      status_code: 201
+      save:
+        json:
+          item_id: id
+
+  - name: 保存したIDでアイテムを取得する
+    request:
+      url: "http://localhost:8000/items/{item_id}"
+      method: GET
+    response:
+      status_code: 200
+      json:
+        name: "マルチステージテスト"
+        price: 2000

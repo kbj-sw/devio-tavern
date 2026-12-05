@@ -1,0 +1,45 @@
+test_name: 認証フロー（ログイン→アイテム作成→認証付き削除）
+
+strict:
+  - headers:off
+  - json:off
+
+stages:
+  - name: ログインしてアクセストークンを取得する
+    request:
+      url: http://localhost:8000/auth/token
+      method: POST
+      json:
+        username: testuser
+        password: testpass
+    response:
+      status_code: 200
+      json:
+        token_type: bearer
+      save:
+        json:
+          access_token: access_token
+
+  - name: 削除対象のアイテムを作成する
+    request:
+      url: http://localhost:8000/items
+      method: POST
+      json:
+        name: "削除テスト用アイテム"
+        price: 500
+    response:
+      status_code: 201
+      save:
+        json:
+          item_id: id
+
+  - name: 認証付きでアイテムを削除する
+    request:
+      url: "http://localhost:8000/items/{item_id}"
+      method: DELETE
+      headers:
+        Authorization: "Bearer {access_token}"
+    response:
+      status_code: 200
+      json:
+        message: "Item deleted"

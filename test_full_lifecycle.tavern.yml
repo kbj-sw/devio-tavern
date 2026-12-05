@@ -1,0 +1,93 @@
+---
+test_name: 認証付きCRUD完全ライフサイクル（作成→取得→削除→404確認）
+
+strict:
+  - headers:off
+  - json:off
+
+stages:
+  - name: ログインしてアクセストークンを取得する
+    request:
+      url: http://localhost:8000/auth/token
+      method: POST
+      json:
+        username: testuser
+        password: testpass
+    response:
+      status_code: 200
+      json:
+        token_type: bearer
+      save:
+        json:
+          access_token: access_token
+
+  - name: アイテムを作成する
+    request:
+      url: http://localhost:8000/items
+      method: POST
+      json:
+        name: "ライフサイクルテスト"
+        price: 9999
+        description: "CRUD完全テスト用"
+    response:
+      status_code: 201
+      json:
+        name: "ライフサイクルテスト"
+        price: 9999
+        description: "CRUD完全テスト用"
+      save:
+        json:
+          item_id: id
+
+  - name: 作成したアイテムを取得できる
+    request:
+      url: "http://localhost:8000/items/{item_id}"
+      method: GET
+    response:
+      status_code: 200
+      json:
+        id: !int "{item_id}"
+        name: "ライフサイクルテスト"
+        price: 9999
+
+  - name: 認証付きでアイテムを削除する
+    request:
+      url: "http://localhost:8000/items/{item_id}"
+      method: DELETE
+      headers:
+        Authorization: "Bearer {access_token}"
+    response:
+      status_code: 200
+      json:
+        message: "Item deleted"
+
+  - name: 削除済みアイテムの取得で404を返す
+    request:
+      url: "http://localhost:8000/items/{item_id}"
+      method: GET
+    response:
+      status_code: 404
+      json:
+        detail: "Item not found"
+
+---
+test_name: descriptionなしでアイテムを作成できる（オプショナルフィールド）
+
+strict:
+  - headers:off
+  - json:off
+
+stages:
+  - name: descriptionを省略してアイテムを作成
+    request:
+      url: http://localhost:8000/items
+      method: POST
+      json:
+        name: "説明なしアイテム"
+        price: 500
+    response:
+      status_code: 201
+      json:
+        name: "説明なしアイテム"
+        price: 500
+        description: null

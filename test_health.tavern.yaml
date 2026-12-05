@@ -1,0 +1,11 @@
+test_name: ヘルスチェックエンドポイントが正常に応答すること
+
+stages:
+  - name: GETリクエストでステータスを確認
+    request:
+      url: http://localhost:8000/health
+      method: GET
+    response:
+      status_code: 200
+      json:
+        status: ok
